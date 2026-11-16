@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PolicyMind — AI Policy Analysis Dashboard
 
 Epidemic modelling + policy recommendations + downloadable report.
@@ -99,3 +100,7 @@ The generated `.html` report includes:
   retries automatically if it still does.
 - The Dify API key lives in `js/aiAgent.js` and is visible to anyone who opens the page. Rotate it if it has been
   shared, and move the call to a small backend before any public deployment.
+=======
+# Polymind
+>>>>>>> 20a22411de51a63798cbfcbe275585ea9a46eccc
+"# policymind" 
