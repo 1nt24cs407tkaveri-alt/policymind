@@ -114,5 +114,9 @@ overload days, win-rate vs tuned rules. Results can be exported as CSV.
 =======
 # Polymind
 >>>>>>> 20a22411de51a63798cbfcbe275585ea9a46eccc
-"# policymind" 
+"# policymind"
 >>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
+
+git add .
+git commit -m "Updated PolicyMind features"
+git push origin mains

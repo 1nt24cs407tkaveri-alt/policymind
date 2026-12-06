@@ -1,21 +1,9 @@
+
 /* =============================================
-   js/aiAgent.js  —  LLM calls (Dify → Llama on Groq)
-   =============================================
-   Shared by the Epidemic Simulator report and the General Policy Agent.
+   js/aiAgent.js
+   PolicyMind AI Agent — secure API proxy
+   ============================================= */
 
-   NOTE: This calls Dify directly from the browser, so the API key is
-   visible in client-side code. That is fine for local development or a
-   class demo, but do NOT deploy this publicly or commit the key to a
-   public repo. For a real deployment, move the fetch into a small backend
-   proxy. If this key has been shared anywhere, rotate it in Dify.
-*/
-
-const DIFY_API_URL = 'https://api.dify.ai/v1'; // change if self-hosting Dify
-const DIFY_API_KEY = 'app-UZeCH6QX4PDJEsAjnXefMwbM';
-
-/* The model sometimes answers with "which epidemic do you mean?" when it
-   thinks it has too little context. These rules stop that: the model is
-   told never to ask, and we detect + retry if it does anyway. */
 const NO_QUESTIONS_RULE =
   'IMPORTANT: Write the complete answer immediately. Never ask the user questions, never ask for more information, and never reply with an offer to help. ' +
   'If a detail is missing, state a reasonable assumption in one short phrase and continue.';
@@ -35,53 +23,48 @@ const CLARIFY_PATTERN = new RegExp(
   'i'
 );
 
-/** True when the reply is a question back to the user instead of an answer. */
 function looksLikeClarification(text) {
   const t = (text || '').trim();
   if (!t) return true;
   return t.length < 1200 && CLARIFY_PATTERN.test(t);
 }
 
-<<<<<<< HEAD
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Dify wraps Groq's 429 inside a 400, so check the body as well as the status. */
 function isRateLimited(status, body) {
-  return status === 429 || /rate.?limit|rate_limit_exceeded|\b429\b/i.test(body || '');
+  return status === 429 ||
+    /rate.?limit|rate_limit_exceeded|\b429\b/i.test(body || '');
 }
 
-/** Reads Groq's "try again in 810ms / 2.5s" hint; falls back to exponential backoff. */
 function retryDelayMs(body, attempt) {
   const m = /try again in\s+([\d.]+)\s*(ms|s)\b/i.exec(body || '');
+
   if (m) {
-    const ms = m[2].toLowerCase() === 's' ? parseFloat(m[1]) * 1000 : parseFloat(m[1]);
-    return Math.ceil(ms) + 500; // small safety margin
+    const ms = m[2].toLowerCase() === 's'
+      ? parseFloat(m[1]) * 1000
+      : parseFloat(m[1]);
+
+    return Math.ceil(ms) + 500;
   }
+
   return 2000 * 2 ** attempt;
 }
 
-/** One call to the Dify completion endpoint. Retries automatically on rate limits. */
+/**
+ * Calls our Vercel backend.
+ * The Dify API key must remain on the server, never in this file.
+ */
 async function callDify({ systemPrompt, userContent, userId }, maxRetries = 4) {
-=======
-/** One call to the Dify completion endpoint. Returns the answer text. */
-async function callDify({ systemPrompt, userContent, userId }) {
->>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
-  if (DIFY_API_KEY === 'REPLACE_WITH_YOUR_DIFY_APP_KEY') {
-    throw new Error('Set DIFY_API_KEY in js/aiAgent.js before generating a report.');
-  }
-
-<<<<<<< HEAD
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(`${DIFY_API_URL}/completion-messages`, {
+    const response = await fetch('/api/ai', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${DIFY_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        inputs: { system_prompt: systemPrompt, user_content: userContent },
-        response_mode: 'blocking',
-        user: userId || 'policymind-user',
+        systemPrompt,
+        userContent,
+        userId: userId || 'policymind-user',
       }),
     });
 
@@ -97,41 +80,20 @@ async function callDify({ systemPrompt, userContent, userId }) {
         await sleep(retryDelayMs(errBody, attempt));
         continue;
       }
-      throw new Error('The model provider is rate limiting requests (Groq free-tier token limit). Wait a minute and try again, or upgrade the Groq tier.');
-=======
-  const response = await fetch(`${DIFY_API_URL}/completion-messages`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${DIFY_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      inputs: { system_prompt: systemPrompt, user_content: userContent },
-      response_mode: 'blocking',
-      user: userId || 'policymind-user',
-    }),
-  });
 
-  if (!response.ok) {
-    const errBody = await response.text();
-    if (response.status === 429) {
-      throw new Error('The model provider is rate limiting requests. Wait a few seconds and try again.');
->>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
+      throw new Error(
+        'The model provider is rate limiting requests. Wait a minute and try again.'
+      );
     }
+
     if (response.status === 401) {
-      throw new Error('The Dify API key was rejected. Check DIFY_API_KEY in js/aiAgent.js.');
+      throw new Error('The Dify API key was rejected. Check the server environment variable.');
     }
+
     throw new Error(`AI request failed (${response.status}): ${errBody}`);
   }
-<<<<<<< HEAD
-=======
-
-  const data = await response.json();
-  return (data.answer || '').trim();
->>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
 }
 
-/** Simulation facts the model needs. Always included, even with a custom prompt. */
 function buildSimContext(r, policies) {
   return `SIMULATION DATA:
 - Model: ${r.model}
@@ -162,13 +124,9 @@ Keep the whole report under 500 words.
 ${NO_QUESTIONS_RULE}`;
 }
 
-/**
- * Generates the written report for a simulation run.
- * A custom prompt only adds focus: the simulation data is always attached,
- * so the model never has to ask which epidemic is meant.
- */
 async function generateAIReport(simResult, policies, customPrompt) {
   const custom = (customPrompt || '').trim();
+
   const userContent = custom
     ? `${custom}\n\n${buildSimContext(simResult, policies)}\n\n${NO_QUESTIONS_RULE}`
     : buildDefaultPrompt(simResult, policies);
@@ -177,10 +135,13 @@ async function generateAIReport(simResult, policies, customPrompt) {
     'You are an epidemic policy advisor. Write a complete, well-structured, plain-language policy report from the data provided. ' +
     NO_QUESTIONS_RULE;
 
-  let answer = await callDify({ systemPrompt, userContent, userId: 'policymind-simulator' });
+  let answer = await callDify({
+    systemPrompt,
+    userContent,
+    userId: 'policymind-simulator',
+  });
 
   if (looksLikeClarification(answer)) {
-    // Retry once with the default prompt, which always contains every number.
     answer = await callDify({
       systemPrompt,
       userContent:
@@ -193,5 +154,6 @@ async function generateAIReport(simResult, policies, customPrompt) {
   if (!answer || looksLikeClarification(answer)) {
     throw new Error('The model did not return a report. Select Generate again.');
   }
+
   return answer;
 }
