@@ -42,6 +42,7 @@ function looksLikeClarification(text) {
   return t.length < 1200 && CLARIFY_PATTERN.test(t);
 }
 
+<<<<<<< HEAD
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Dify wraps Groq's 429 inside a 400, so check the body as well as the status. */
@@ -61,10 +62,15 @@ function retryDelayMs(body, attempt) {
 
 /** One call to the Dify completion endpoint. Retries automatically on rate limits. */
 async function callDify({ systemPrompt, userContent, userId }, maxRetries = 4) {
+=======
+/** One call to the Dify completion endpoint. Returns the answer text. */
+async function callDify({ systemPrompt, userContent, userId }) {
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
   if (DIFY_API_KEY === 'REPLACE_WITH_YOUR_DIFY_APP_KEY') {
     throw new Error('Set DIFY_API_KEY in js/aiAgent.js before generating a report.');
   }
 
+<<<<<<< HEAD
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(`${DIFY_API_URL}/completion-messages`, {
       method: 'POST',
@@ -92,12 +98,37 @@ async function callDify({ systemPrompt, userContent, userId }, maxRetries = 4) {
         continue;
       }
       throw new Error('The model provider is rate limiting requests (Groq free-tier token limit). Wait a minute and try again, or upgrade the Groq tier.');
+=======
+  const response = await fetch(`${DIFY_API_URL}/completion-messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${DIFY_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      inputs: { system_prompt: systemPrompt, user_content: userContent },
+      response_mode: 'blocking',
+      user: userId || 'policymind-user',
+    }),
+  });
+
+  if (!response.ok) {
+    const errBody = await response.text();
+    if (response.status === 429) {
+      throw new Error('The model provider is rate limiting requests. Wait a few seconds and try again.');
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
     }
     if (response.status === 401) {
       throw new Error('The Dify API key was rejected. Check DIFY_API_KEY in js/aiAgent.js.');
     }
     throw new Error(`AI request failed (${response.status}): ${errBody}`);
   }
+<<<<<<< HEAD
+=======
+
+  const data = await response.json();
+  return (data.answer || '').trim();
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
 }
 
 /** Simulation facts the model needs. Always included, even with a custom prompt. */

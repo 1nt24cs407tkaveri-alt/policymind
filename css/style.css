@@ -1,6 +1,6 @@
 /* =============================================
-   PolicyMind — css/style.css
-   Dark navy workspace, teal primary, violet for AI guidance
+PolicyMind — css/style.css
+Dark navy workspace, teal primary, violet for AI guidance
    ============================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
@@ -394,6 +394,7 @@ button { font-family: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+<<<<<<< HEAD
 
 /* ---- RL Policy Comparison ---- */
 .rl-params { display:grid; gap:10px; margin-bottom:16px; max-width:640px; }
@@ -413,3 +414,5 @@ button { font-family: inherit; color: inherit; }
 .rl-summary { color:var(--muted); font-size:.88rem; margin:14px 2px; line-height:1.5; }
 .rl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; }
 .rl-canvas { position:relative; height:280px; margin-top:12px; }
+=======
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487

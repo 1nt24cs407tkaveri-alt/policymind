@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
 # PolicyMind — AI Policy Analysis Dashboard
 
 Epidemic modelling + policy recommendations + downloadable report.
@@ -99,9 +103,16 @@ The generated `.html` report includes:
   retries automatically if it still does.
 - The Dify API key lives in `js/aiAgent.js` and is visible to anyone who opens the page. Rotate it if it has been
   shared, and move the call to a small backend before any public deployment.
+<<<<<<< HEAD
 
 ## RL Policy Comparison (PPO vs DQN vs rule-based)
 Open the **RL Policy Comparison** tab. It trains a DQN and a PPO agent (pure JS, `js/rl.js`) to pick a restriction level
 (None/Mild/Moderate/Strict) every 5 days on an SEIR environment, then compares them with a standard and a grid-search-tuned
 rule-based policy on 40 shared scenarios. Metrics: total cost, health/restriction/overload cost, peak infected %, attack rate %,
 overload days, win-rate vs tuned rules. Results can be exported as CSV.
+=======
+=======
+# Polymind
+>>>>>>> 20a22411de51a63798cbfcbe275585ea9a46eccc
+"# policymind" 
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487

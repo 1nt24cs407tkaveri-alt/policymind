@@ -13,7 +13,10 @@ let lastAIReport= null;
 const VIEWS = {
   agent:    'agentModePanel',
   sim:      'simModePanel',
+<<<<<<< HEAD
   rl:       'rlPanel',
+=======
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
   reports:  'reportsPanel',
   settings: 'settingsPanel',
   help:     'helpPanel',
@@ -76,9 +79,12 @@ function showView(name) {
   tabSim.classList.toggle('active', name === 'sim');
   tabAgent.setAttribute('aria-selected', String(name === 'agent'));
   tabSim.setAttribute('aria-selected', String(name === 'sim'));
+<<<<<<< HEAD
   const tabRL = document.getElementById('tabRL');
   tabRL.classList.toggle('active', name === 'rl');
   tabRL.setAttribute('aria-selected', String(name === 'rl'));
+=======
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
 
   if (name === 'reports') renderHistory();
   window.scrollTo({ top: 0 });
@@ -87,7 +93,10 @@ function showView(name) {
 function initNavigation() {
   document.getElementById('tabAgent').addEventListener('click', () => showView('agent'));
   document.getElementById('tabSim').addEventListener('click', () => showView('sim'));
+<<<<<<< HEAD
   document.getElementById('tabRL').addEventListener('click', () => showView('rl'));
+=======
+>>>>>>> d3ef2dba9e9086d6338ed97553415576ce794487
   document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   document.getElementById('viewAllBtn').addEventListener('click', () => showView('reports'));
 }
