@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PolicyMind — AI policy research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js" defer></script>
+  <script src="js/models.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/policies.js" defer></script>
+  <script src="js/report.js" defer></script>
+  <script src="js/aiAgent.js" defer></script>
+  <script src="js/agentMode.js" defer></script>
+  <script src="js/rl.js" defer></script>
+  <script src="js/rlView.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+<!-- ICON SPRITE (stroke icons, reused everywhere with <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ee6c0"/><stop offset="1" stop-color="#3b9cff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-brand" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4.5a3.2 3.2 0 0 0-6 1A3.6 3.6 0 0 0 3.8 9.3a3.6 3.6 0 0 0 1.4 2.8A3.6 3.6 0 0 0 6 16.6a3.2 3.2 0 0 0 6 1.4"/>
+    <path d="M12 4.5a3.2 3.2 0 0 1 6 1 3.6 3.6 0 0 1 2.2 3.8 3.6 3.6 0 0 1-1.4 2.8 3.6 3.6 0 0 1-.8 4.5 3.2 3.2 0 0 1-6 1.4"/>
+    <path d="M12 4.5v15"/><path d="M8 9.5h4"/><path d="M12 13h4"/><path d="M8 15h4"/>
+    <circle cx="8" cy="9.5" r=".8" fill="currentColor"/><circle cx="16" cy="13" r=".8" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#i-brand"/></svg>
+      <span class="brand-name">POLICY<b>MIND</b></span>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" id="tabAgent" role="tab" aria-selected="true">
+        <svg class="i"><use href="#i-sparkle"/></svg>General Policy Agent
+      </button>
+      <button class="mode-tab" id="tabSim" role="tab" aria-selected="false">
+        <svg class="i"><use href="#i-trend"/></svg>Epidemic Simulator
+      </button>
+      <button class="mode-tab" id="tabRL" role="tab" aria-selected="false">
+        <svg class="i"><use href="#i-cpu"/></svg>RL Policy Comparison
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <span class="sys-status" id="sysStatus"><span class="dot"></span><span id="sysStatusText">System Online</span></span>
+      <span class="sys-sep">•</span>
+      <time id="ts"></time>
+      <button class="avatar" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></button>
+      <svg class="i chev"><use href="#i-chevron"/></svg>
+    </div>
+  </header>
+
+  <!-- LEFT NAV -->
+  <nav class="app-nav" aria-label="Main">
+    <button class="nav-item active" data-view="agent"><svg class="i"><use href="#i-home"/></svg>Dashboard</button>
+    <button class="nav-item" data-view="sim"><svg class="i"><use href="#i-bars"/></svg>Analytics</button>
+    <button class="nav-item" data-view="rl"><svg class="i"><use href="#i-cpu"/></svg>RL Comparison</button>
+    <button class="nav-item" data-view="reports"><svg class="i"><use href="#i-file"/></svg>Reports</button>
+    <button class="nav-item" data-view="settings"><svg class="i"><use href="#i-settings"/></svg>Settings</button>
+    <button class="nav-item" data-view="help"><svg class="i"><use href="#i-help"/></svg>Help</button>
+    <p class="nav-tagline">Smarter Policies.<br/>A Healthier Tomorrow.</p>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- ============ GENERAL POLICY AGENT ============ -->
+    <section class="view" id="agentModePanel">
+      <div class="agent-layout">
+        <div class="agent-primary">
+
+          <div class="page-head">
+            <div class="chip-icon"><svg class="i"><use href="#i-cpu"/></svg></div>
+            <div>
+              <h1>AI policy research</h1>
+              <p>Get data-driven insights and policy recommendations powered by AI.</p>
+            </div>
+          </div>
+
+          <div class="panel input-panel">
+            <label class="panel-title" for="agentProblemInput"><svg class="i"><use href="#i-pencil"/></svg>Describe your policy challenge</label>
+            <div class="textarea-wrap">
+              <textarea id="agentProblemInput" rows="3" maxlength="1000"
+                placeholder="Example: How can we reduce peak-hour traffic congestion in Bengaluru while promoting sustainable and affordable transport?"></textarea>
+              <span class="char-count"><span id="charCount">0</span> / 1000</span>
+            </div>
+            <button class="btn-primary" id="agentRunBtn"><svg class="i"><use href="#i-sparkle"/></svg><span>Generate AI report</span><svg class="i"><use href="#i-arrow"/></svg></button>
+          </div>
+
+          <ol class="pipeline" id="stageGrid">
+            <li class="stage-card" data-stage="research"><div class="stage-top"><span class="stage-num">01</span><svg class="i"><use href="#i-search"/></svg></div><h4>Research</h4><span class="stage-badge"></span></li>
+            <li class="stage-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></li>
+            <li class="stage-card" data-stage="data"><div class="stage-top"><span class="stage-num">02</span><svg class="i"><use href="#i-db"/></svg></div><h4>Data collection</h4><span class="stage-badge"></span></li>
+            <li class="stage-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></li>
+            <li class="stage-card" data-stage="analysis"><div class="stage-top"><span class="stage-num">03</span><svg class="i"><use href="#i-bars"/></svg></div><h4>Analysis</h4><span class="stage-badge"></span></li>
+            <li class="stage-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></li>
+            <li class="stage-card" data-stage="policy"><div class="stage-top"><span class="stage-num">04</span><svg class="i"><use href="#i-shield"/></svg></div><h4>Policy design</h4><span class="stage-badge"></span></li>
+            <li class="stage-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></li>
+            <li class="stage-card" data-stage="report"><div class="stage-top"><span class="stage-num">05</span><svg class="i"><use href="#i-file"/></svg></div><h4>Final report</h4><span class="stage-badge"></span></li>
+          </ol>
+
+          <div id="agentOutputArea"></div>
+        </div>
+
+        <aside class="panel recent-panel">
+          <div class="recent-head">
+            <h3><svg class="i"><use href="#i-history"/></svg>Recent analyses</h3>
+            <button class="link-btn" id="viewAllBtn">View all <svg class="i"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div id="recentAnalysesList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ EPIDEMIC SIMULATOR ============ -->
+    <section class="view sim-view" id="simModePanel" hidden>
+      <div class="page-head">
+        <div class="chip-icon"><svg class="i"><use href="#i-trend"/></svg></div>
+        <div>
+          <h1>Epidemic simulator</h1>
+          <p>Model how an outbreak could unfold and test interventions before committing to a policy.</p>
+        </div>
+      </div>
+
+      <div class="main">
+        <aside class="sidebar panel">
+          <div>
+            <h2>Data source</h2>
+            <div class="upload-zone" id="dropzone">
+              <svg class="i icon"><use href="#i-upload"/></svg>
+              <strong id="fileName">Drop CSV here</strong>
+              <p id="fileInfo">or click to browse</p>
+              <input type="file" id="csvInput" accept=".csv"/>
+            </div>
+          </div>
+
+          <div>
+            <h2>Model</h2>
+            <div class="model-list">
+              <button class="model-btn active" data-model="seir"><span class="model-dot" style="background:#2ee6c0"></span>SEIR epidemiological</button>
+              <button class="model-btn" data-model="llm"><span class="model-dot" style="background:#8b7bff"></span>LLM-guided SEIR</button>
+              <button class="model-btn" data-model="sir"><span class="model-dot" style="background:#f5b84b"></span>SIR classic</button>
+              <button class="model-btn" data-model="agent"><span class="model-dot" style="background:#ff6b6b"></span>Agent-based</button>
+            </div>
+          </div>
+
+          <div>
+            <h2>Parameters</h2>
+            <div class="param-group">
+              <div class="param-row"><label for="beta">β transmission</label><input type="range" id="beta" min="0.1" max="1.0" step="0.01" value="0.3"/><span class="param-val" id="betaV">0.30</span></div>
+              <div class="param-row"><label for="gamma">γ recovery</label><input type="range" id="gamma" min="0.01" max="0.5" step="0.01" value="0.1"/><span class="param-val" id="gammaV">0.10</span></div>
+              <div class="param-row"><label for="sigma">σ incubation</label><input type="range" id="sigma" min="0.01" max="0.5" step="0.01" value="0.2"/><span class="param-val" id="sigmaV">0.20</span></div>
+              <div class="param-row"><label for="days">Days</label><input type="range" id="days" min="30" max="365" step="5" value="180"/><span class="param-val" id="daysV">180</span></div>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="runBtn"><svg class="i"><use href="#i-play"/></svg><span>Run analysis</span></button>
+        </aside>
+
+        <div class="content" id="contentArea">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon"><svg class="i"><use href="#i-trend"/></svg></div>
+            <h3>Run a simulation to begin</h3>
+            <p>Upload a CSV, then run the analysis. Epidemic data (cases, deaths, recovered) drives the simulation. Any other CSV, such as transactions, gets data-driven policies. With no file, choose a model and tune the parameters.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RL POLICY COMPARISON ============ -->
+    <section class="view" id="rlPanel" hidden>
+      <div class="page-head">
+        <div class="chip-icon"><svg class="i"><use href="#i-cpu"/></svg></div>
+        <div><h1>RL Policy Comparison</h1><p>Quantitative comparison of PPO, DQN and rule-based intervention policies on a simulated SEIR epidemic. Both agents train in your browser.</p></div>
+      </div>
+      <div class="panel input-panel">
+        <div class="rl-params">
+          <div class="param-row"><label for="rlBeta">β transmission</label><input type="range" id="rlBeta" min="0.15" max="0.6" step="0.01" value="0.3"/><span class="param-val" id="rlBetaV">0.30</span></div>
+          <div class="param-row"><label for="rlGamma">γ recovery</label><input type="range" id="rlGamma" min="0.05" max="0.3" step="0.01" value="0.1"/><span class="param-val" id="rlGammaV">0.10</span></div>
+          <div class="param-row"><label for="rlSigma">σ incubation</label><input type="range" id="rlSigma" min="0.05" max="0.5" step="0.01" value="0.2"/><span class="param-val" id="rlSigmaV">0.20</span></div>
+          <div class="rl-nums">
+            <label>DQN episodes <input type="number" id="rlEpisodes" value="600" min="100" max="2000" step="100"/></label>
+            <label>PPO iterations <input type="number" id="rlIters" value="50" min="10" max="150" step="10"/></label>
+            <label>Seed <input type="number" id="rlSeed" value="42"/></label>
+          </div>
+        </div>
+        <button class="btn-primary" id="rlRunBtn"><svg class="i"><use href="#i-play"/></svg><span>Train &amp; compare</span></button>
+        <div class="rl-progress"><div id="rlBar"></div></div>
+        <p class="rl-status" id="rlStatus">Actions every 5 days over 150 days: None, Mild, Moderate, Strict. Training takes roughly 10–20 seconds.</p>
+      </div>
+      <div id="rlResults" hidden>
+        <div class="rl-cards" id="rlCards"></div>
+        <div class="panel rl-table-wrap"><div id="rlTable"></div><button class="btn-ghost" id="rlCsvBtn"><svg class="i"><use href="#i-download"/></svg>Download CSV</button></div>
+        <p class="rl-summary" id="rlSummary"></p>
+        <div class="rl-grid">
+          <div class="chart-card"><div class="panel-title">Mean total cost (lower is better)</div><div class="rl-canvas"><canvas id="rlCostChart"></canvas></div></div>
+          <div class="chart-card"><div class="panel-title">Infections over time (central scenario)</div><div class="rl-canvas"><canvas id="rlTrajChart"></canvas></div></div>
+          <div class="chart-card"><div class="panel-title">Restriction level chosen over time</div><div class="rl-canvas"><canvas id="rlActChart"></canvas></div></div>
+          <div class="chart-card"><div class="panel-title">Training curves</div><div class="rl-canvas"><canvas id="rlLearnChart"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section class="view" id="reportsPanel" hidden>
+      <div class="page-head">
+        <div class="chip-icon"><svg class="i"><use href="#i-file"/></svg></div>
+        <div><h1>Reports</h1><p>Every analysis saved in this browser. Open one to read it again or download the PDF.</p></div>
+      </div>
+      <div class="panel"><div id="allReportsList"></div></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="settingsPanel" hidden>
+      <div class="page-head">
+        <div class="chip-icon"><svg class="i"><use href="#i-settings"/></svg></div>
+        <div><h1>Settings</h1><p>Manage the data PolicyMind keeps on this device.</p></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">Saved analyses</h3>
+        <p class="muted-text">Your analyses are stored only in this browser. Clearing them cannot be undone.</p>
+        <button class="btn-ghost danger" id="clearHistoryBtn">Clear all saved analyses</button>
+      </div>
+    </section>
+
+    <!-- ============ HELP ============ -->
+    <section class="view" id="helpPanel" hidden>
+      <div class="page-head">
+        <div class="chip-icon"><svg class="i"><use href="#i-help"/></svg></div>
+        <div><h1>Help</h1><p>How to get a useful report.</p></div>
+      </div>
+      <div class="panel help-text">
+        <h3 class="panel-title">General Policy Agent</h3>
+        <p>Describe a real-world problem in one or two sentences. Name the place, the group affected and the outcome you want. Select <b>Generate AI report</b> and the agent researches the problem, designs policies and writes the final report.</p>
+        <h3 class="panel-title">Epidemic Simulator</h3>
+        <p>Pick a model, tune β, γ and σ, then run the analysis. Use the AI report at the bottom of the results for a written summary of the simulation.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
